@@ -21,6 +21,14 @@ public class PotionHud extends HudElement {
     @Override
     public void render(DrawContext context, RenderTickCounter tickCounter) {
         MinecraftClient mc = MinecraftClient.getInstance();
+        if (tickCounter == null) {
+            width = 120;
+            height = 22;
+            context.fill(x, y, x + width, y + height, 0xCC121218);
+            context.fill(x, y, x + 3, y + height, Theme.getPrimary());
+            context.drawTextWithShadow(mc.textRenderer, "Potions", x + 8, y + 6, 0xFFFFFFFF);
+            return;
+        }
         if (mc.player == null) return;
         Collection<StatusEffectInstance> effects = mc.player.getStatusEffects();
         if (effects.isEmpty()) {
