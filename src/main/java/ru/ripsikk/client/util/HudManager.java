@@ -11,6 +11,10 @@ public final class HudManager {
     public static PotionHud POTIONS;
     public static TargetHud TARGET;
     public static SelfHud SELF;
+    public static ArmorHud ARMOR;
+    public static CooldownsHud COOLDOWNS;
+    public static SaturationHud SATURATION;
+    public static StreamerModeHud STREAMER;
 
     private HudManager() {}
 
@@ -20,10 +24,18 @@ public final class HudManager {
         POTIONS = new PotionHud(8, 80);
         TARGET = new TargetHud(160, 130);
         SELF = new SelfHud(8, 180);
+        ARMOR = new ArmorHud(8, 220);
+        COOLDOWNS = new CooldownsHud(8, 310);
+        SATURATION = new SaturationHud(8, 405);
+        STREAMER = new StreamerModeHud(8, 430);
         ELEMENTS.add(FPS);
         ELEMENTS.add(POTIONS);
         ELEMENTS.add(TARGET);
         ELEMENTS.add(SELF);
+        ELEMENTS.add(ARMOR);
+        ELEMENTS.add(COOLDOWNS);
+        ELEMENTS.add(SATURATION);
+        ELEMENTS.add(STREAMER);
     }
 
     public static HudElement getHovered(double mouseX, double mouseY) {
