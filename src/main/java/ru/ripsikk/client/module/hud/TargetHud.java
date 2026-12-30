@@ -59,7 +59,8 @@ public class TargetHud extends HudElement {
     private int drawSlot(DrawContext context, MinecraftClient mc, ItemStack stack, int x, int y) {
         if (stack == null || stack.isEmpty()) return x + 18;
         context.drawItem(stack, x, y);
-        context.drawItemInSlot(mc.textRenderer, stack, x, y, null);
+        // Исправлено: используем перегрузку с 4 параметрами
+        context.drawItemInSlot(mc.textRenderer, stack, x, y);
         return x + 20;
     }
 }
