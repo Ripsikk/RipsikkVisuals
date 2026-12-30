@@ -32,7 +32,8 @@ public class BoxESP extends Module {
             if (p == mc.player) continue;
 
             Box box = p.getBoundingBox().offset(-cam.x, -cam.y, -cam.z).expand(0.05);
-            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getLines());
+            // Исправлено: getLines() -> getDebugLineStrip(2.0)
+            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getDebugLineStrip(2.0));
             Render3DUtil.box(context.matrices(), vc,
                     new Vec3d(box.minX, box.minY, box.minZ),
                     new Vec3d(box.maxX, box.maxY, box.maxZ),
