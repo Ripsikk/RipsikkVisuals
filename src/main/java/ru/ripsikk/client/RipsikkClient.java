@@ -11,9 +11,9 @@ import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 import ru.ripsikk.client.gui.ClickGuiScreen;
 import ru.ripsikk.client.module.ModuleManager;
-import ru.ripsikk.client.module.hud.CoordinatesHud;
-import ru.ripsikk.client.module.hud.WatermarkHud;
-import ru.ripsikk.client.module.render.TargetESP;
+import ru.ripsikk.client.module.hud.*;
+import ru.ripsikk.client.module.render.*;
+import ru.ripsikk.client.util.ConfigManager;
 
 public class RipsikkClient implements ClientModInitializer {
     public static final String MOD_ID = "ripsikk";
@@ -24,26 +24,30 @@ public class RipsikkClient implements ClientModInitializer {
     public void onInitializeClient() {
         MODULE_MANAGER = new ModuleManager();
         MODULE_MANAGER.init();
+        ConfigManager.load();
 
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.ripsikk.gui",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.ripsikk"
+                "key.ripsikk.gui", InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT, "category.ripsikk"
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.wasPressed()) {
+                ConfigManager.save();
                 client.setScreen(new ClickGuiScreen());
             }
             MODULE_MANAGER.onTick();
         });
 
-        // HUD-элементы
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, WatermarkHud.ID, WatermarkHud::render);
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, CoordinatesHud.ID, CoordinatesHud::render);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, ArrayListHud.ID, ArrayListHud::render);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, KeystrokesHud.ID, KeystrokesHud::render);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, TargetHud.ID, TargetHud::render);
 
-        // 3D-рендер в мире (кольца, сфера, ESP)
         WorldRenderEvents.AFTER_ENTITIES.register(TargetESP::renderWorld);
+        WorldRenderEvents.AFTER_ENTITIES.register(JumpCircles::renderWorld);
+        WorldRenderEvents.AFTER_ENTITIES.register(Tracers::renderWorld);
+        WorldRenderEvents.AFTER_ENTITIES.register(BoxESP::renderWorld);
     }
 }
