@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 import ru.ripsikk.client.gui.ClickGuiScreen;
 import ru.ripsikk.client.module.ModuleManager;
@@ -26,9 +27,10 @@ public class RipsikkClient implements ClientModInitializer {
         MODULE_MANAGER.init();
         ConfigManager.load();
 
+        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of(MOD_ID, "general"));
         openGuiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.ripsikk.gui", InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT, "category.ripsikk"
+                GLFW.GLFW_KEY_RIGHT_SHIFT, category
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
