@@ -33,8 +33,8 @@ public class SelfHud extends HudElement {
         context.fill(x, y, x + width, y + height, 0xCC121218);
         context.fill(x, y, x + 3, y + height, Theme.getPrimary());
 
-        // Исправлено: getSkinTextures() -> getSkin()
-        Identifier skin = player.getSkin().texture();
+        // Исправлено: getSkin().body().texturePath()
+        Identifier skin = player.getSkin().body().texturePath();
         context.fill(x + 8, y + 8, x + 38, y + 38, Theme.accentBg());
         context.drawTexture(RenderPipelines.GUI_TEXTURED, skin, x + 10, y + 10, 8, 8, 26, 26, 64, 64);
         context.drawTexture(RenderPipelines.GUI_TEXTURED, skin, x + 10, y + 10, 40, 8, 26, 26, 64, 64);
@@ -60,7 +60,6 @@ public class SelfHud extends HudElement {
     private int drawSlot(DrawContext context, MinecraftClient mc, ItemStack stack, int x, int y) {
         if (stack == null || stack.isEmpty()) return x + 20;
         context.drawItem(stack, x, y);
-        // Исправлено: drawItemInSlot -> drawStackOverlay
         context.drawStackOverlay(mc.textRenderer, stack, x, y);
         return x + 22;
     }
