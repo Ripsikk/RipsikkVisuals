@@ -1,5 +1,6 @@
 package ru.ripsikk.client.mixin;
 
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,10 +11,11 @@ import ru.ripsikk.client.module.render.TrueSight;
 
 @Mixin(EntityRenderer.class)
 public class TrueSightMixin {
+
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private void ripsikk$trueSight(Entity entity, net.minecraft.client.util.math.MatrixStack matrices,
-                                   net.minecraft.client.render.VertexConsumerProvider vertexConsumers,
-                                   int light, CallbackInfoReturnable<Boolean> cir) {
+    private void ripsikk$trueSight(Entity entity, Frustum frustum,
+                                   double x, double y, double z,
+                                   CallbackInfoReturnable<Boolean> cir) {
         if (TrueSight.INSTANCE != null && TrueSight.INSTANCE.isEnabled()) {
             cir.setReturnValue(true);
         }
