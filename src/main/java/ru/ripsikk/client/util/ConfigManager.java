@@ -21,15 +21,25 @@ public final class ConfigManager {
         try {
             Files.createDirectories(DIR);
             JsonObject root = new JsonObject();
-            for (Module m : RipsikkClient.MODULE_MANAGER.getModules()) {
-                JsonObject obj = new JsonObject();
-                obj.addProperty("enabled", m.isEnabled());
-                root.add(m.getName(), obj);
+            root.addProperty("theme", Theme.getPresetIndex());
+
+            JsonObject hud = new JsonObject();
+            for (HudElement e : HudManager.ELEMENTS) {
+                JsonObject o = new JsonObject();
+                o.addProperty("x", e.getX());
+                o.addProperty("y", e.getY());
+                hud.add(e.getClass().getSimpleName(), o);
             }
+            root.add("hud", hud);
+
+            JsonObject mods = new JsonObject();
+            for (Module m : RipsikkClient.MODULE_MANAGER.getModules()) {
+                mods.addProperty(m.getName(), m.isEnabled());
+            }
+            root.add("modules", mods);
+
             Files.writeString(DIR.resolve("config.json"), GSON.toJson(root));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        } catch (IOException ignored) {}
     }
 
     public static void load() {
@@ -38,16 +48,30 @@ public final class ConfigManager {
             if (!Files.exists(file)) return;
             JsonObject root = GSON.fromJson(Files.readString(file), JsonObject.class);
             if (root == null) return;
-            for (Module m : RipsikkClient.MODULE_MANAGER.getModules()) {
-                if (root.has(m.getName())) {
-                    JsonObject obj = root.getAsJsonObject(m.getName());
-                    if (obj.has("enabled")) {
-                        m.setEnabled(obj.get("enabled").getAsBoolean());
+
+            if (root.has("theme")) {
+                Theme.setPresetIndex(root.get("theme").getAsInt());
+            }
+
+            if (root.has("hud")) {
+                JsonObject hud = root.getAsJsonObject("hud");
+                for (HudElement e : HudManager.ELEMENTS) {
+                    String key = e.getClass().getSimpleName();
+                    if (hud.has(key)) {
+                        JsonObject o = hud.getAsJsonObject(key);
+                        e.setPos(o.get("x").getAsInt(), o.get("y").getAsInt());
                     }
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+
+            if (root.has("modules")) {
+                JsonObject mods = root.getAsJsonObject("modules");
+                for (Module m : RipsikkClient.MODULE_MANAGER.getModules()) {
+                    if (mods.has(m.getName())) {
+                        m.setEnabled(mods.get(m.getName()).getAsBoolean());
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
     }
 }
