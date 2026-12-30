@@ -2,7 +2,7 @@ package ru.ripsikk.client.module.render;
 
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
@@ -36,8 +36,8 @@ public class JumpCircles extends Module {
             float radius = 0.6f + 0.1f * (float) Math.sin(time * 4 + player.getId());
             int color = 0x8800E5FF;
 
-            // Исправлено: getLines() -> getDebugLineStrip(2.0)
-            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getDebugLineStrip(2.0));
+            // Исправлено: RenderLayers.LINES
+            VertexConsumer vc = context.consumers().getBuffer(RenderLayers.LINES);
             Render3DUtil.ring(context.matrices(), vc, pos, radius, 40, color);
         }
     }
