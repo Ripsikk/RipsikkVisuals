@@ -14,6 +14,7 @@ import ru.ripsikk.client.util.Theme;
 
 public class ClickGuiScreen extends Screen {
     private HudElement dragging;
+    private int dragOffsetX, dragOffsetY;
     private boolean colorMenu = false;
 
     public ClickGuiScreen() {
@@ -24,13 +25,12 @@ public class ClickGuiScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, this.width, this.height, 0x99000000);
 
-        // Левая панель
         int leftW = 110;
         context.fill(0, 0, leftW, this.height, 0xEE101016);
         context.fill(leftW - 1, 0, leftW, this.height, Theme.getPrimary());
 
         context.drawTextWithShadow(this.textRenderer, "Ripsikk", 12, 12, Theme.getPrimary());
-        context.drawTextWithShadow(this.textRenderer, "1.21.11", 12, 26, 0xFF888899);
+        context.drawTextWithShadow(this.textRenderer, "Visuals", 12, 26, 0xFF888899);
 
         int yCat = 54;
         String[] cats = {"Визуалы", "HUD", "Эффекты", "Мир и PvP"};
@@ -39,13 +39,11 @@ public class ClickGuiScreen extends Screen {
             yCat += 26;
         }
 
-        // Кнопка Цвет
         int cbY = this.height - 36;
         context.fill(10, cbY, 100, cbY + 24, Theme.accentBg());
         context.fill(10, cbY, 13, cbY + 24, Theme.getPrimary());
         context.drawTextWithShadow(this.textRenderer, "■ Цвет", 18, cbY + 8, 0xFFFFFFFF);
 
-        // Правая часть: список модулей
         int rx = 130, ry = 20;
         context.drawTextWithShadow(this.textRenderer, "Визуалы", rx, ry, 0xFFFFFFFF);
         String preset = Theme.getPresetName();
@@ -63,13 +61,11 @@ public class ClickGuiScreen extends Screen {
             if (rowY > this.height - 30) break;
         }
 
-        // Меню выбора цвета
         if (colorMenu) {
             int mx = this.width / 2 - 120, my = this.height / 2 - 80;
             context.fill(mx, my, mx + 240, my + 160, 0xEE12121A);
             context.fill(mx, my, mx + 240, my + 2, Theme.getPrimary());
             context.drawTextWithShadow(this.textRenderer, "Выбор цвета", mx + 12, my + 10, 0xFFFFFFFF);
-
             for (int i = 0; i < Theme.PRESETS.length; i++) {
                 int cx = mx + 14 + (i % 4) * 54;
                 int cy = my + 36 + (i / 4) * 34;
@@ -79,7 +75,6 @@ public class ClickGuiScreen extends Screen {
             }
         }
 
-        // Отрисовка HUD-элементов поверх GUI с подписью "Перетащи"
         for (HudElement el : HudManager.ELEMENTS) {
             if (!el.isVisible()) continue;
             el.render(context, null);
@@ -92,7 +87,6 @@ public class ClickGuiScreen extends Screen {
                 context.drawTextWithShadow(this.textRenderer, "Перетащи", ex + 4, ey - 10, Theme.getPrimary());
             }
         }
-
         super.render(context, mouseX, mouseY, delta);
     }
 
@@ -100,33 +94,46 @@ public class ClickGuiScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubled) {
         double mx = click.x(), my = click.y();
 
-        // Кнопка Цвет
-        if (mx >= 10 && mx <= 100 && my >= this.height - 36 && my <= this.height - 12) {
-            if (colorMenu) {
-                // Выбор пресета
-                int cx0 = this.width / 2 - 120 + 14;
-                int cy0 = this.height / 2 - 80 + 36;
-                for (int i = 0; i < Theme.PRESETS.length; i++) {
-                    int cx = cx0 + (i % 4) * 54;
-                    int cy = cy0 + (i / 4) * 34;
-                    if (mx >= cx && mx <= cx + 44 && my >= cy && my <= cy + 24) {
-                        Theme.setPresetIndex(i);
-                        ConfigManager.save();
-                        return true;
-                    }
+        if (colorMenu) {
+            int cx0 = this.width / 2 - 120 + 14;
+            int cy0 = this.height / 2 - 80 + 36;
+            for (int i = 0; i < Theme.PRESETS.length; i++) {
+                int cx = cx0 + (i % 4) * 54;
+                int cy = cy0 + (i / 4) * 34;
+                if (mx >= cx && mx <= cx + 44 && my >= cy && my <= cy + 24) {
+                    Theme.setPresetIndex(i);
+                    ConfigManager.save();
+                    colorMenu = false;
+                    return true;
                 }
-                colorMenu = false;
-            } else {
-                colorMenu = true;
             }
+            colorMenu = false;
             return true;
         }
 
-        // Перетаскивание HUD
+        if (mx >= 10 && mx <= 100 && my >= this.height - 36 && my <= this.height - 12) {
+            colorMenu = true;
+            return true;
+        }
+
         HudElement hovered = HudManager.getHovered(mx, my);
         if (hovered != null) {
             dragging = hovered;
+            dragOffsetX = (int) (mx - hovered.getX());
+            dragOffsetY = (int) (my - hovered.getY());
             return true;
+        }
+
+        ModuleManager manager = RipsikkClient.MODULE_MANAGER;
+        int rx = 130, rowY = 54;
+        for (Module m : manager.getModules()) {
+            if (mx >= rx && mx <= rx + 240 && my >= rowY && my <= rowY + 34) {
+                m.toggle();
+                ConfigManager.save();
+                return true;
+            }
+            rowY += 38;
+            if (rowY > this.height - 30) break;
         }
 
         return super.mouseClicked(click, doubled);
@@ -135,7 +142,7 @@ public class ClickGuiScreen extends Screen {
     @Override
     public boolean mouseDragged(Click click, double offsetX, double offsetY) {
         if (dragging != null) {
-            dragging.drag((int) offsetX, (int) offsetY);
+            dragging.setPos((int) (click.x() - dragOffsetX), (int) (click.y() - dragOffsetY));
             return true;
         }
         return super.mouseDragged(click, offsetX, offsetY);
