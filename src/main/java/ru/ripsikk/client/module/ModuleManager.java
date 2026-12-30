@@ -13,14 +13,12 @@ public class ModuleManager {
     private final List<Module> modules = new ArrayList<>();
 
     public void init() {
-        // HUD
         modules.add(new WatermarkHud());
         modules.add(new CoordinatesHud());
         modules.add(new ArrayListHud());
         modules.add(new KeystrokesHud());
         modules.add(new Crosshair());
 
-        // VISUALS
         modules.add(new TargetESP());
         modules.add(new JumpCircles());
         modules.add(new Tracers());
@@ -30,13 +28,11 @@ public class ModuleManager {
         modules.add(new BlockOverlay());
         modules.add(new ChinaHat());
 
-        // EFFECTS
         modules.add(new FullBright());
         modules.add(new NoFog());
         modules.add(new TrueSight());
         modules.add(new Zoom());
 
-        // WORLD_PVP
         modules.add(new FreeLook());
         modules.add(new DeathEffect());
         modules.add(new AutoSprint());
@@ -54,6 +50,13 @@ public class ModuleManager {
     public <T extends Module> T getModule(Class<T> clazz) {
         for (Module m : modules) {
             if (clazz.isInstance(m)) return clazz.cast(m);
+        }
+        return null;
+    }
+
+    public Module getModuleByName(String name) {
+        for (Module m : modules) {
+            if (m.getName().equalsIgnoreCase(name)) return m;
         }
         return null;
     }
