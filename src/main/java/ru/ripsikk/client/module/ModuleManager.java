@@ -13,13 +13,11 @@ public class ModuleManager {
     private final List<Module> modules = new ArrayList<>();
 
     public void init() {
-        // HUD-модули (старые, если нужны)
         modules.add(new WatermarkHud());
         modules.add(new CoordinatesHud());
         modules.add(new ArrayListHud());
         modules.add(new KeystrokesHud());
 
-        // RENDER
         modules.add(new NoFog());
         modules.add(new TrueSight());
         modules.add(new TargetESP());
@@ -27,8 +25,10 @@ public class ModuleManager {
         modules.add(new Tracers());
         modules.add(new BoxESP());
         modules.add(new FullBright());
+        modules.add(new Trail());
+        modules.add(new HitEffect());
+        modules.add(new DeathEffect());
 
-        // MISC
         modules.add(new Zoom());
         modules.add(new AutoSprint());
         modules.add(new NoHurtCam());
