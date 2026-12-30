@@ -36,7 +36,8 @@ public class JumpCircles extends Module {
             float radius = 0.6f + 0.1f * (float) Math.sin(time * 4 + player.getId());
             int color = 0x8800E5FF;
 
-            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getLines());
+            // Исправлено: getLines() -> getDebugLineStrip(2.0)
+            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getDebugLineStrip(2.0));
             Render3DUtil.ring(context.matrices(), vc, pos, radius, 40, color);
         }
     }
