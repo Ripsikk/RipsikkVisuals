@@ -35,6 +35,7 @@ public class ClickGuiScreen extends Screen {
 
         int yCat = 54;
         for (Category cat : Category.values()) {
+            if (!cat.isTab()) continue;
             boolean active = cat == selectedCategory;
             if (active) {
                 context.fill(4, yCat - 4, leftW - 4, yCat + 16, Theme.accentBg());
@@ -56,7 +57,7 @@ public class ClickGuiScreen extends Screen {
 
         ModuleManager manager = RipsikkClient.MODULE_MANAGER;
         List<Module> filtered = manager.getModules().stream()
-                .filter(m -> m.getCategory() == selectedCategory)
+                .filter(m -> m.getCategory().getTab() == selectedCategory)
                 .collect(Collectors.toList());
 
         int rowY = 54;
@@ -114,6 +115,7 @@ public class ClickGuiScreen extends Screen {
 
         int yCat = 54;
         for (Category cat : Category.values()) {
+            if (!cat.isTab()) continue;
             if (mx >= 4 && mx <= 116 && my >= yCat - 4 && my <= yCat + 16) {
                 selectedCategory = cat;
                 return true;
@@ -123,7 +125,7 @@ public class ClickGuiScreen extends Screen {
 
         ModuleManager manager = RipsikkClient.MODULE_MANAGER;
         List<Module> filtered = manager.getModules().stream()
-                .filter(m -> m.getCategory() == selectedCategory)
+                .filter(m -> m.getCategory().getTab() == selectedCategory)
                 .collect(Collectors.toList());
 
         int rx = 140, rowY = 54;
