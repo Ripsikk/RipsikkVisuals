@@ -9,6 +9,7 @@ import net.minecraft.util.math.Vec3d;
 import ru.ripsikk.client.module.Category;
 import ru.ripsikk.client.module.Module;
 import ru.ripsikk.client.util.Render3DUtil;
+import ru.ripsikk.client.util.Theme;
 
 public class JumpCircles extends Module {
     public static JumpCircles INSTANCE;
@@ -21,22 +22,17 @@ public class JumpCircles extends Module {
 
     public static void renderWorld(WorldRenderContext context) {
         if (INSTANCE == null || !INSTANCE.isEnabled()) return;
-
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world == null || mc.player == null) return;
 
         Vec3d cam = context.worldState().cameraRenderState.pos;
         double time = System.currentTimeMillis() / 1000.0;
+        int color = Theme.withAlpha(Theme.getPrimary(), 0x88);
 
         for (PlayerEntity player : mc.world.getPlayers()) {
-            if (player == mc.player) continue;
-            if (player.isOnGround() && player.isSneaking()) continue;
-
+            if (player == mc.player || player.isOnGround()) continue;
             Vec3d pos = new Vec3d(player.getX(), player.getY(), player.getZ()).subtract(cam).add(0, 0.05, 0);
             float radius = 0.6f + 0.1f * (float) Math.sin(time * 4 + player.getId());
-            int color = 0x8800E5FF;
-
-            // Исправлено: RenderLayers.LINES
             VertexConsumer vc = context.consumers().getBuffer(RenderLayers.LINES);
             Render3DUtil.ring(context.matrices(), vc, pos, radius, 40, color);
         }
