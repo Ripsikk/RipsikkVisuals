@@ -25,7 +25,7 @@ public class JumpCircles extends Module {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world == null || mc.player == null) return;
 
-        Vec3d cam = context.worldState().camera().getPos();
+        Vec3d cam = context.worldState().cameraRenderState.pos;
         double time = System.currentTimeMillis() / 1000.0;
 
         for (PlayerEntity player : mc.world.getPlayers()) {
@@ -36,7 +36,7 @@ public class JumpCircles extends Module {
             float radius = 0.6f + 0.1f * (float) Math.sin(time * 4 + player.getId());
             int color = 0x8800E5FF;
 
-            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getDebugLineStrip(2.0));
+            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getLines());
             Render3DUtil.ring(context.matrices(), vc, pos, radius, 40, color);
         }
     }
