@@ -15,6 +15,8 @@ import ru.ripsikk.client.module.ModuleManager;
 import ru.ripsikk.client.module.hud.*;
 import ru.ripsikk.client.module.render.*;
 import ru.ripsikk.client.util.ConfigManager;
+import ru.ripsikk.client.util.HudElement;
+import ru.ripsikk.client.util.HudManager;
 
 public class RipsikkClient implements ClientModInitializer {
     public static final String MOD_ID = "ripsikk";
@@ -25,6 +27,8 @@ public class RipsikkClient implements ClientModInitializer {
     public void onInitializeClient() {
         MODULE_MANAGER = new ModuleManager();
         MODULE_MANAGER.init();
+
+        HudManager.init();
         ConfigManager.load();
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of(MOD_ID, "general"));
@@ -35,17 +39,16 @@ public class RipsikkClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.wasPressed()) {
-                ConfigManager.save();
                 client.setScreen(new ClickGuiScreen());
             }
             MODULE_MANAGER.onTick();
         });
 
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, WatermarkHud.ID, WatermarkHud::render);
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, CoordinatesHud.ID, CoordinatesHud::render);
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, ArrayListHud.ID, ArrayListHud::render);
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, KeystrokesHud.ID, KeystrokesHud::render);
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, TargetHud.ID, TargetHud::render);
+        for (HudElement el : HudManager.ELEMENTS) {
+            HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
+                    Identifier.of(MOD_ID, "hud_" + el.getClass().getSimpleName().toLowerCase()),
+                    el::render);
+        }
 
         WorldRenderEvents.AFTER_ENTITIES.register(TargetESP::renderWorld);
         WorldRenderEvents.AFTER_ENTITIES.register(JumpCircles::renderWorld);
