@@ -27,14 +27,17 @@ public class JumpCircles extends Module {
 
         Vec3d cam = context.worldState().cameraRenderState.pos;
         double time = System.currentTimeMillis() / 1000.0;
-        int color = Theme.withAlpha(Theme.getPrimary(), 0x88);
 
         for (PlayerEntity player : mc.world.getPlayers()) {
-            if (player == mc.player || player.isOnGround()) continue;
+            if (player.isOnGround()) continue;
             Vec3d pos = new Vec3d(player.getX(), player.getY(), player.getZ()).subtract(cam).add(0, 0.05, 0);
-            float radius = 0.6f + 0.1f * (float) Math.sin(time * 4 + player.getId());
-            VertexConsumer vc = context.consumers().getBuffer(RenderLayers.LINES);
-            Render3DUtil.ring(context.matrices(), vc, pos, radius, 40, color);
+            for (int i = 0; i < 3; i++) {
+                float radius = 0.4f + i * 0.25f + 0.05f * (float) Math.sin(time * 4 + i);
+                int alpha = Math.max(0x22, 0xAA - i * 0x30);
+                int color = Theme.withAlpha(Theme.getPrimary(), alpha);
+                VertexConsumer vc = context.consumers().getBuffer(RenderLayers.LINES);
+                Render3DUtil.ring(context.matrices(), vc, pos, radius, 40, color);
+            }
         }
     }
 }
