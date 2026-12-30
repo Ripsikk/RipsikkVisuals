@@ -13,23 +13,32 @@ public class ModuleManager {
     private final List<Module> modules = new ArrayList<>();
 
     public void init() {
+        // HUD
         modules.add(new WatermarkHud());
         modules.add(new CoordinatesHud());
         modules.add(new ArrayListHud());
         modules.add(new KeystrokesHud());
+        modules.add(new Crosshair());
 
-        modules.add(new NoFog());
-        modules.add(new TrueSight());
+        // VISUALS
         modules.add(new TargetESP());
         modules.add(new JumpCircles());
         modules.add(new Tracers());
         modules.add(new BoxESP());
-        modules.add(new FullBright());
         modules.add(new Trail());
         modules.add(new HitEffect());
-        modules.add(new DeathEffect());
+        modules.add(new BlockOverlay());
+        modules.add(new ChinaHat());
 
+        // EFFECTS
+        modules.add(new FullBright());
+        modules.add(new NoFog());
+        modules.add(new TrueSight());
         modules.add(new Zoom());
+
+        // WORLD_PVP
+        modules.add(new FreeLook());
+        modules.add(new DeathEffect());
         modules.add(new AutoSprint());
         modules.add(new NoHurtCam());
     }
@@ -45,13 +54,6 @@ public class ModuleManager {
     public <T extends Module> T getModule(Class<T> clazz) {
         for (Module m : modules) {
             if (clazz.isInstance(m)) return clazz.cast(m);
-        }
-        return null;
-    }
-
-    public Module getModuleByName(String name) {
-        for (Module m : modules) {
-            if (m.getName().equalsIgnoreCase(name)) return m;
         }
         return null;
     }
