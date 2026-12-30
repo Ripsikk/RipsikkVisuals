@@ -19,8 +19,8 @@ public final class Render3DUtil {
             float z1 = (float) (Math.sin(a1) * radius);
             float x2 = (float) (Math.cos(a2) * radius);
             float z2 = (float) (Math.sin(a2) * radius);
-            consumer.vertex(entry, x1, 0f, z1).color(color);
-            consumer.vertex(entry, x2, 0f, z2).color(color);
+            consumer.vertex(entry, x1, 0f, z1).color(color).normal(entry, 0f, 1f, 0f).lineWidth(2.0f);
+            consumer.vertex(entry, x2, 0f, z2).color(color).normal(entry, 0f, 1f, 0f).lineWidth(2.0f);
         }
         matrices.pop();
     }
@@ -43,8 +43,8 @@ public final class Render3DUtil {
         for (int[] edge : edges) {
             float[] a = p[edge[0]];
             float[] b = p[edge[1]];
-            consumer.vertex(e, a[0], a[1], a[2]).color(color);
-            consumer.vertex(e, b[0], b[1], b[2]).color(color);
+            consumer.vertex(e, a[0], a[1], a[2]).color(color).normal(e, 0f, 1f, 0f).lineWidth(2.0f);
+            consumer.vertex(e, b[0], b[1], b[2]).color(color).normal(e, 0f, 1f, 0f).lineWidth(2.0f);
         }
         matrices.pop();
     }
