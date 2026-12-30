@@ -2,7 +2,7 @@ package ru.ripsikk.client.module.render;
 
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
@@ -31,8 +31,8 @@ public class Tracers extends Module {
             if (p == mc.player) continue;
 
             Vec3d end = new Vec3d(p.getX(), p.getY() + p.getHeight() * 0.5, p.getZ()).subtract(cam);
-            // Исправлено: getLines() -> getDebugLineStrip(2.0)
-            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getDebugLineStrip(2.0));
+            // Исправлено: RenderLayers.LINES
+            VertexConsumer vc = context.consumers().getBuffer(RenderLayers.LINES);
             int color = 0xCCFF00AA;
 
             context.matrices().push();
