@@ -2,7 +2,7 @@ package ru.ripsikk.client.module.render;
 
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -44,11 +44,11 @@ public class TargetESP extends Module {
         float radius = 0.65f * pulse;
         int color = 0xFF00FFFF;
 
-        // Исправлено: getLines() -> getDebugLineStrip(2.0)
-        VertexConsumer ring = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
+        // Исправлено: RenderLayers.LINES
+        VertexConsumer ring = consumers.getBuffer(RenderLayers.LINES);
         drawRing(matrices, ring, targetPos, radius, 64, color);
 
-        VertexConsumer sphere = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
+        VertexConsumer sphere = consumers.getBuffer(RenderLayers.LINES);
         drawSphere(matrices, sphere, targetPos, 0.35f, 0xFFAA00FF);
 
         for (int i = 0; i < 3; i++) {
@@ -56,7 +56,7 @@ public class TargetESP extends Module {
             double ox = Math.cos(angle) * 1.2;
             double oz = Math.sin(angle) * 1.2;
             Vec3d orbPos = targetPos.add(ox, 0.2, oz);
-            VertexConsumer orb = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
+            VertexConsumer orb = consumers.getBuffer(RenderLayers.LINES);
             drawSphere(matrices, orb, orbPos, 0.08f, 0xFFFFFF00);
         }
     }
