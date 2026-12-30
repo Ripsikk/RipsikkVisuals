@@ -30,7 +30,7 @@ public class DeathEffect extends Module {
     }
 
     public DeathEffect() {
-        super("DeathEffect", Category.RENDER);
+        super("DeathEffect", Category.WORLD_PVP);
         INSTANCE = this;
         setEnabled(true);
     }
@@ -49,7 +49,7 @@ public class DeathEffect extends Module {
                 dead.remove(p.getUuid());
             }
         }
-        effects.removeIf(e -> System.currentTimeMillis() - e.start > 1200);
+        effects.removeIf(e -> System.currentTimeMillis() - e.start > 1500);
     }
 
     public static void renderWorld(WorldRenderContext context) {
@@ -57,12 +57,19 @@ public class DeathEffect extends Module {
         Vec3d cam = context.worldState().cameraRenderState.pos;
         long now = System.currentTimeMillis();
         VertexConsumer vc = context.consumers().getBuffer(RenderLayers.LINES);
+
         for (Effect e : INSTANCE.effects) {
-            float t = (now - e.start) / 1200f;
-            float r = 1.6f * t;
+            float t = (now - e.start) / 1500f;
+            Vec3d center = e.pos.subtract(cam);
             int alpha = (int) (0xDD * (1 - t));
             if (alpha <= 0) continue;
-            Render3DUtil.ring(context.matrices(), vc, e.pos.subtract(cam), r, 40, Theme.withAlpha(e.color, alpha));
+
+            // Расходящиеся сферы (взрыв)
+            for (int i = 0; i < 4; i++) {
+                float radius = (0.3f + i * 0.5f) * t * 2.2f;
+                int col = Theme.withAlpha(e.color, Math.max(0, alpha - i * 0x20));
+                Render3DUtil.sphere(context.matrices(), vc, center, radius, 16, 10, col);
+            }
         }
     }
 }
