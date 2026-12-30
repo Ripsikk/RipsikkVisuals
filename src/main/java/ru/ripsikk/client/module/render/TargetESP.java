@@ -1,12 +1,12 @@
 package ru.ripsikk.client.module.render;
 
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import ru.ripsikk.client.module.Category;
@@ -21,7 +21,7 @@ public class TargetESP extends Module {
         setEnabled(true);
     }
 
-    public static void renderWorld(net.minecraft.client.render.WorldRenderContext context) {
+    public static void renderWorld(WorldRenderContext context) {
         TargetESP m = INSTANCE;
         if (m == null || !m.isEnabled()) return;
 
@@ -31,34 +31,34 @@ public class TargetESP extends Module {
         Entity target = mc.targetedEntity;
         if (target == null) return;
 
-        Vec3d camPos = context.camera().getPos();
-        Vec3d targetPos = target.getPos().subtract(camPos);
-        MatrixStack matrices = context.matrixStack();
+        Vec3d camPos = context.worldState().camera().getPos();
+        Vec3d targetPos = new Vec3d(target.getX(), target.getY(), target.getZ()).subtract(camPos);
+        MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
 
         if (matrices == null || consumers == null) return;
 
-        double time = Util.getMillis() / 1000.0;
+        double time = System.currentTimeMillis() / 1000.0;
 
-        // --- Кольцо (Target ESP) ---
+        // Кольцо вокруг цели
         float pulse = 1.0f + 0.15f * MathHelper.sin((float) (time * 3.0));
         float radius = 0.65f * pulse;
         int color = 0xFF00FFFF;
 
-        VertexConsumer ring = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer ring = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
         drawRing(matrices, ring, targetPos, radius, 64, color);
 
-        // --- Сфера (Hit Bubble) ---
-        VertexConsumer sphere = consumers.getBuffer(RenderLayer.getDebugFilledBox());
+        // Сфера в центре
+        VertexConsumer sphere = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
         drawSphere(matrices, sphere, targetPos, 0.35f, 0xFFAA00FF);
 
-        // --- Вращающиеся орбы ---
+        // Вращающиеся орбы
         for (int i = 0; i < 3; i++) {
             double angle = time * 2.0 + i * (Math.PI * 2 / 3);
             double ox = Math.cos(angle) * 1.2;
             double oz = Math.sin(angle) * 1.2;
             Vec3d orbPos = targetPos.add(ox, 0.2, oz);
-            VertexConsumer orb = consumers.getBuffer(RenderLayer.getDebugFilledBox());
+            VertexConsumer orb = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
             drawSphere(matrices, orb, orbPos, 0.08f, 0xFFFFFF00);
         }
     }
@@ -96,7 +96,6 @@ public class TargetESP extends Module {
             float lat2 = (float) Math.PI * (i + 1) / stacks;
             for (int j = 0; j < slices; j++) {
                 float lon1 = (float) (2 * Math.PI * j / slices);
-                float lon2 = (float) (2 * Math.PI * (j + 1) / slices);
 
                 float x1 = (float) (Math.sin(lat1) * Math.cos(lon1) * radius);
                 float y1 = (float) (Math.cos(lat1) * radius);
