@@ -1,4 +1,4 @@
-ackage ru.ripsikk.client.mixin;
+package ru.ripsikk.client.mixin;
 
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.FogRenderer;
