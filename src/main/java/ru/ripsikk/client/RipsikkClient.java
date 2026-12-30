@@ -12,7 +12,6 @@ import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 import ru.ripsikk.client.gui.ClickGuiScreen;
 import ru.ripsikk.client.module.ModuleManager;
-import ru.ripsikk.client.module.hud.*;
 import ru.ripsikk.client.module.render.*;
 import ru.ripsikk.client.util.ConfigManager;
 import ru.ripsikk.client.util.HudElement;
@@ -54,5 +53,8 @@ public class RipsikkClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(JumpCircles::renderWorld);
         WorldRenderEvents.AFTER_ENTITIES.register(Tracers::renderWorld);
         WorldRenderEvents.AFTER_ENTITIES.register(BoxESP::renderWorld);
+        WorldRenderEvents.AFTER_ENTITIES.register(Trail::renderWorld);
+        WorldRenderEvents.AFTER_ENTITIES.register(HitEffect::renderWorld);
+        WorldRenderEvents.AFTER_ENTITIES.register(DeathEffect::renderWorld);
     }
 }
