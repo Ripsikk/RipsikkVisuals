@@ -10,6 +10,7 @@ import net.minecraft.util.math.Vec3d;
 import ru.ripsikk.client.module.Category;
 import ru.ripsikk.client.module.Module;
 import ru.ripsikk.client.util.Render3DUtil;
+import ru.ripsikk.client.util.Theme;
 
 public class BoxESP extends Module {
     public static BoxESP INSTANCE;
@@ -22,22 +23,19 @@ public class BoxESP extends Module {
 
     public static void renderWorld(WorldRenderContext context) {
         if (INSTANCE == null || !INSTANCE.isEnabled()) return;
-
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world == null || mc.player == null) return;
 
         Vec3d cam = context.worldState().cameraRenderState.pos;
+        int color = Theme.getPrimary();
 
         for (PlayerEntity p : mc.world.getPlayers()) {
             if (p == mc.player) continue;
-
             Box box = p.getBoundingBox().offset(-cam.x, -cam.y, -cam.z).expand(0.05);
-            // Исправлено: RenderLayers.LINES
             VertexConsumer vc = context.consumers().getBuffer(RenderLayers.LINES);
             Render3DUtil.box(context.matrices(), vc,
                     new Vec3d(box.minX, box.minY, box.minZ),
-                    new Vec3d(box.maxX, box.maxY, box.maxZ),
-                    0xFF00FFCC);
+                    new Vec3d(box.maxX, box.maxY, box.maxZ), color);
         }
     }
 }
