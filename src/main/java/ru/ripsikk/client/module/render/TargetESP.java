@@ -31,7 +31,7 @@ public class TargetESP extends Module {
         Entity target = mc.targetedEntity;
         if (target == null) return;
 
-        Vec3d camPos = context.worldState().camera().getPos();
+        Vec3d camPos = context.worldState().cameraRenderState.pos;
         Vec3d targetPos = new Vec3d(target.getX(), target.getY(), target.getZ()).subtract(camPos);
         MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
@@ -40,25 +40,22 @@ public class TargetESP extends Module {
 
         double time = System.currentTimeMillis() / 1000.0;
 
-        // Кольцо вокруг цели
         float pulse = 1.0f + 0.15f * MathHelper.sin((float) (time * 3.0));
         float radius = 0.65f * pulse;
         int color = 0xFF00FFFF;
 
-        VertexConsumer ring = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
+        VertexConsumer ring = consumers.getBuffer(RenderLayer.getLines());
         drawRing(matrices, ring, targetPos, radius, 64, color);
 
-        // Сфера в центре
-        VertexConsumer sphere = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
+        VertexConsumer sphere = consumers.getBuffer(RenderLayer.getLines());
         drawSphere(matrices, sphere, targetPos, 0.35f, 0xFFAA00FF);
 
-        // Вращающиеся орбы
         for (int i = 0; i < 3; i++) {
             double angle = time * 2.0 + i * (Math.PI * 2 / 3);
             double ox = Math.cos(angle) * 1.2;
             double oz = Math.sin(angle) * 1.2;
             Vec3d orbPos = targetPos.add(ox, 0.2, oz);
-            VertexConsumer orb = consumers.getBuffer(RenderLayer.getDebugLineStrip(2.0));
+            VertexConsumer orb = consumers.getBuffer(RenderLayer.getLines());
             drawSphere(matrices, orb, orbPos, 0.08f, 0xFFFFFF00);
         }
     }
