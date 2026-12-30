@@ -3,38 +3,42 @@ package ru.ripsikk.client.module.hud;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
 import ru.ripsikk.client.RipsikkClient;
 import ru.ripsikk.client.module.Category;
 import ru.ripsikk.client.module.Module;
 
-public class TargetHud extends Module {
-    public static final Identifier ID = Identifier.of(RipsikkClient.MOD_ID, "targethud");
+public class KeystrokesHud extends Module {
+    public static final Identifier ID = Identifier.of(RipsikkClient.MOD_ID, "keystrokes");
 
-    public TargetHud() {
-        super("TargetHUD", Category.HUD);
+    public KeystrokesHud() {
+        super("Keystrokes", Category.HUD);
         setEnabled(true);
     }
 
     public static void render(DrawContext context, RenderTickCounter tickCounter) {
-        Module self = RipsikkClient.MODULE_MANAGER.getModule(TargetHud.class);
+        Module self = RipsikkClient.MODULE_MANAGER.getModule(KeystrokesHud.class);
         if (self == null || !self.isEnabled()) return;
+
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.targetedEntity == null) return;
+        if (mc.player == null || mc.currentScreen != null) return;
 
-        if (!(mc.targetedEntity instanceof LivingEntity target)) return;
+        int baseX = 10;
+        int baseY = mc.getWindow().getScaledHeight() - 80;
+        int size = 22;
 
-        int x = 20, y = 100;
-        int w = 140, h = 42;
-        context.fill(x, y, x + w, y + h, 0xCC151515);
-        context.drawBorder(x, y, w, h, 0xFF00FFFF);
-        context.drawTextWithShadow(mc.textRenderer, target.getName().getString(), x + 6, y + 6, 0xFFFFFF);
+        drawKey(context, mc, baseX + size, baseY, size, "W", GLFW.GLFW_KEY_W);
+        drawKey(context, mc, baseX, baseY + size + 2, size, "A", GLFW.GLFW_KEY_A);
+        drawKey(context, mc, baseX + size, baseY + size + 2, size, "S", GLFW.GLFW_KEY_S);
+        drawKey(context, mc, baseX + size * 2, baseY + size + 2, size, "D", GLFW.GLFW_KEY_D);
+    }
 
-        float hp = target.getHealth() / target.getMaxHealth();
-        context.fill(x + 6, y + 22, x + w - 6, y + 30, 0xFF333333);
-        context.fill(x + 6, y + 22, x + 6 + (int) ((w - 12) * hp), y + 30, 0xFF00FF88);
-        context.drawTextWithShadow(mc.textRenderer, String.format("%.1f HP", target.getHealth()),
-                x + 6, y + 31, 0xFFCCCCCC);
+    private static void drawKey(DrawContext ctx, MinecraftClient mc, int x, int y, int s, String label, int key) {
+        boolean pressed = InputUtil.isKeyPressed(mc.getWindow(), key);
+        int bg = pressed ? 0xCC00FFFF : 0x66000000;
+        ctx.fill(x, y, x + s, y + s, bg);
+        ctx.drawTextWithShadow(mc.textRenderer, label, x + s / 2 - 3, y + s / 2 - 4, 0xFFFFFF);
     }
 }
