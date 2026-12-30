@@ -6,7 +6,9 @@
   "mixins": [],
   "client": [
     "NoFogMixin",
-    "TrueSightMixin"
+    "TrueSightMixin",
+    "NoHurtCamMixin",
+    "FullBrightMixin"
   ],
   "injectors": {
     "defaultRequire": 1
