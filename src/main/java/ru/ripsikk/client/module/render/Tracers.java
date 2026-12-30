@@ -24,14 +24,16 @@ public class Tracers extends Module {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world == null || mc.player == null) return;
 
-        Vec3d cam = context.worldState().camera().getPos();
+        // Камера в 1.21.11: worldState().cameraRenderState.pos
+        Vec3d cam = context.worldState().cameraRenderState.pos;
         Vec3d start = new Vec3d(0, 0, 0);
 
         for (PlayerEntity p : mc.world.getPlayers()) {
             if (p == mc.player) continue;
 
             Vec3d end = new Vec3d(p.getX(), p.getY() + p.getHeight() * 0.5, p.getZ()).subtract(cam);
-            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getDebugLineStrip(2.0));
+            // В 1.21.11 вместо getDebugLineStrip используется getLines()
+            VertexConsumer vc = context.consumers().getBuffer(RenderLayer.getLines());
             int color = 0xCCFF00AA;
 
             context.matrices().push();
