@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "ru.ripsikk.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "ripsikk.refmap.json",
+  "mixins": [],
+  "client": [
+    "NoFogMixin",
+    "TrueSightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
