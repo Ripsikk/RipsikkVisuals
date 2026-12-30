@@ -21,6 +21,7 @@ public class KeystrokesHud extends Module {
     public static void render(DrawContext context, RenderTickCounter tickCounter) {
         Module self = RipsikkClient.MODULE_MANAGER.getModule(KeystrokesHud.class);
         if (self == null || !self.isEnabled()) return;
+
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.currentScreen != null) return;
 
@@ -35,7 +36,7 @@ public class KeystrokesHud extends Module {
     }
 
     private static void drawKey(DrawContext ctx, MinecraftClient mc, int x, int y, int s, String label, int key) {
-        boolean pressed = InputUtil.isKeyPressed(mc.getWindow().getHandle(), key);
+        boolean pressed = InputUtil.isKeyPressed(mc.getWindow(), key);
         int bg = pressed ? 0xCC00FFFF : 0x66000000;
         ctx.fill(x, y, x + s, y + s, bg);
         ctx.drawTextWithShadow(mc.textRenderer, label, x + s / 2 - 3, y + s / 2 - 4, 0xFFFFFF);
