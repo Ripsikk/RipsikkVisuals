@@ -15,14 +15,15 @@ public class ClickGuiScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        // В 1.21.11 renderBackground уже вызывается автоматически, поэтому
+        // рисуем только затемнение вручную, без блюра.
+        context.fill(0, 0, this.width, this.height, 0x88000000);
 
         ModuleManager manager = RipsikkClient.MODULE_MANAGER;
         int x = 20, y = 20, width = 160, rowHeight = 18;
         int height = 20 + manager.getModules().size() * rowHeight;
 
         context.fill(x, y, x + width, y + height, 0xCC1E1E1E);
-        // Рамка через 4 полосы fill
         context.fill(x, y, x + width, y + 1, 0xFF5A5A5A);
         context.fill(x, y + height - 1, x + width, y + height, 0xFF5A5A5A);
         context.fill(x, y, x + 1, y + height, 0xFF5A5A5A);
