@@ -29,18 +29,15 @@ public class TargetHud extends HudElement {
         context.fill(x, y, x + width, y + height, 0xCC121218);
         context.fill(x, y, x + 3, y + height, Theme.getPrimary());
 
-        // Ник + HP
         String name = target.getName().getString();
         String hpText = String.format("%.1f HP", target.getHealth());
         context.drawTextWithShadow(mc.textRenderer, name, x + 8, y + 6, 0xFFFFFFFF);
         context.drawTextWithShadow(mc.textRenderer, hpText, x + width - mc.textRenderer.getWidth(hpText) - 8, y + 6, Theme.getPrimary());
 
-        // Полоска здоровья
         float ratio = Math.max(0f, Math.min(1f, target.getHealth() / target.getMaxHealth()));
         context.fill(x + 8, y + 20, x + width - 8, y + 25, 0xFF2A2A33);
         context.fill(x + 8, y + 20, x + 8 + (int) ((width - 16) * ratio), y + 25, Theme.getPrimary());
 
-        // Руки и броня
         ItemStack main = target.getMainHandStack();
         ItemStack off = target.getOffHandStack();
         ItemStack head = target.getEquippedStack(EquipmentSlot.HEAD);
@@ -56,13 +53,13 @@ public class TargetHud extends HudElement {
         ix = drawSlot(context, mc, head, ix, iy);
         ix = drawSlot(context, mc, chest, ix, iy);
         ix = drawSlot(context, mc, legs, ix, iy);
-        ix = drawSlot(context, mc, feet, ix, iy);
+        drawSlot(context, mc, feet, ix, iy);
     }
 
     private int drawSlot(DrawContext context, MinecraftClient mc, ItemStack stack, int x, int y) {
         if (stack == null || stack.isEmpty()) return x + 18;
         context.drawItem(stack, x, y);
-        context.drawItemInSlot(mc.textRenderer, stack, x, y);
+        context.drawItemInSlot(mc.textRenderer, stack, x, y, null);
         return x + 20;
     }
 }
