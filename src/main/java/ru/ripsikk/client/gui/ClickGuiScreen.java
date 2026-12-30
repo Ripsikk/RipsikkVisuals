@@ -1,5 +1,6 @@
 package ru.ripsikk.client.gui;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -17,13 +18,16 @@ public class ClickGuiScreen extends Screen {
         this.renderBackground(context, mouseX, mouseY, delta);
 
         ModuleManager manager = RipsikkClient.MODULE_MANAGER;
-        int x = 20;
-        int y = 20;
-        int width = 160;
-        int rowHeight = 18;
+        int x = 20, y = 20, width = 160, rowHeight = 18;
+        int height = 20 + manager.getModules().size() * rowHeight;
 
-        context.fill(x, y, x + width, y + 20 + manager.getModules().size() * rowHeight, 0xCC1E1E1E);
-        context.drawBorder(x, y, width, 20 + manager.getModules().size() * rowHeight, 0xFF5A5A5A);
+        context.fill(x, y, x + width, y + height, 0xCC1E1E1E);
+        // Рамка через 4 полосы fill
+        context.fill(x, y, x + width, y + 1, 0xFF5A5A5A);
+        context.fill(x, y + height - 1, x + width, y + height, 0xFF5A5A5A);
+        context.fill(x, y, x + 1, y + height, 0xFF5A5A5A);
+        context.fill(x + width - 1, y, x + width, y + height, 0xFF5A5A5A);
+
         context.drawTextWithShadow(this.textRenderer, "Ripsikk Visuals", x + 5, y + 5, 0xFFFFFF);
 
         int rowY = y + 20;
@@ -34,23 +38,19 @@ public class ClickGuiScreen extends Screen {
                     x + 8, rowY + 3, color);
             rowY += rowHeight;
         }
-
         super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         ModuleManager manager = RipsikkClient.MODULE_MANAGER;
-        int x = 20;
-        int y = 40;
-        int rowHeight = 18;
-
-        int index = (int) ((mouseY - y) / rowHeight);
-        if (mouseX >= x && mouseX <= x + 160 && index >= 0 && index < manager.getModules().size()) {
+        int x = 20, y = 40, rowHeight = 18;
+        int index = (int) ((click.y() - y) / rowHeight);
+        if (click.x() >= x && click.x() <= x + 160 && index >= 0 && index < manager.getModules().size()) {
             manager.getModules().get(index).toggle();
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
