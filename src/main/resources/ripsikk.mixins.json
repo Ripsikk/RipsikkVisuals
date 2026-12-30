@@ -10,7 +10,7 @@
     "NoHurtCamMixin",
     "FullBrightMixin",
     "FreeLookCameraMixin",
-    "ClientPlayerEntityMixin",
+    "EntityMixin",
     "ChatScreenMixin"
   ],
   "injectors": {
