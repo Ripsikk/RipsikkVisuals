@@ -19,7 +19,8 @@ public class CooldownsHud extends HudElement {
 
         int ix = x;
         int iy = y;
-        for (ItemStack stack : mc.player.getInventory().main) {
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
             if (stack.isEmpty()) continue;
             if (mc.player.getItemCooldownManager().isCoolingDown(stack)) {
                 float progress = mc.player.getItemCooldownManager().getCooldownProgress(stack, 0f);
