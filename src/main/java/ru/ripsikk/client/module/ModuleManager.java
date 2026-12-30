@@ -13,12 +13,11 @@ public class ModuleManager {
     private final List<Module> modules = new ArrayList<>();
 
     public void init() {
-        // HUD
+        // HUD-модули (старые, если нужны)
         modules.add(new WatermarkHud());
         modules.add(new CoordinatesHud());
         modules.add(new ArrayListHud());
         modules.add(new KeystrokesHud());
-        modules.add(new TargetHud());
 
         // RENDER
         modules.add(new NoFog());
