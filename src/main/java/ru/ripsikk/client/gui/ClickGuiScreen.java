@@ -5,16 +5,17 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import ru.ripsikk.client.RipsikkClient;
+import ru.ripsikk.client.module.Category;
 import ru.ripsikk.client.module.Module;
 import ru.ripsikk.client.module.ModuleManager;
 import ru.ripsikk.client.util.ConfigManager;
-import ru.ripsikk.client.util.HudElement;
-import ru.ripsikk.client.util.HudManager;
 import ru.ripsikk.client.util.Theme;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 public class ClickGuiScreen extends Screen {
-    private HudElement dragging;
-    private int dragOffsetX, dragOffsetY;
+    private Category selectedCategory = Category.VISUALS;
     private boolean colorMenu = false;
 
     public ClickGuiScreen() {
@@ -25,7 +26,7 @@ public class ClickGuiScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, this.width, this.height, 0x99000000);
 
-        int leftW = 110;
+        int leftW = 120;
         context.fill(0, 0, leftW, this.height, 0xEE101016);
         context.fill(leftW - 1, 0, leftW, this.height, Theme.getPrimary());
 
@@ -33,28 +34,36 @@ public class ClickGuiScreen extends Screen {
         context.drawTextWithShadow(this.textRenderer, "Visuals", 12, 26, 0xFF888899);
 
         int yCat = 54;
-        String[] cats = {"Визуалы", "HUD", "Эффекты", "Мир и PvP"};
-        for (String c : cats) {
-            context.drawTextWithShadow(this.textRenderer, c, 16, yCat, 0xFFDDDDEE);
+        for (Category cat : Category.values()) {
+            boolean active = cat == selectedCategory;
+            if (active) {
+                context.fill(4, yCat - 4, leftW - 4, yCat + 16, Theme.accentBg());
+            }
+            int col = active ? Theme.getPrimary() : 0xFFDDDDEE;
+            context.drawTextWithShadow(this.textRenderer, cat.getDisplayName(), 16, yCat, col);
             yCat += 26;
         }
 
         int cbY = this.height - 36;
-        context.fill(10, cbY, 100, cbY + 24, Theme.accentBg());
+        context.fill(10, cbY, 110, cbY + 24, Theme.accentBg());
         context.fill(10, cbY, 13, cbY + 24, Theme.getPrimary());
         context.drawTextWithShadow(this.textRenderer, "■ Цвет", 18, cbY + 8, 0xFFFFFFFF);
 
-        int rx = 130, ry = 20;
-        context.drawTextWithShadow(this.textRenderer, "Визуалы", rx, ry, 0xFFFFFFFF);
+        int rx = 140, ry = 20;
+        context.drawTextWithShadow(this.textRenderer, selectedCategory.getDisplayName(), rx, ry, 0xFFFFFFFF);
         String preset = Theme.getPresetName();
         context.drawTextWithShadow(this.textRenderer, preset, this.width - this.textRenderer.getWidth(preset) - 20, ry, Theme.getPrimary());
 
         ModuleManager manager = RipsikkClient.MODULE_MANAGER;
+        List<Module> filtered = manager.getModules().stream()
+                .filter(m -> m.getCategory() == selectedCategory)
+                .collect(Collectors.toList());
+
         int rowY = 54;
-        for (Module m : manager.getModules()) {
-            context.fill(rx, rowY, rx + 240, rowY + 34, 0xCC181822);
+        for (Module m : filtered) {
+            context.fill(rx, rowY, rx + 260, rowY + 34, 0xCC181822);
             context.drawTextWithShadow(this.textRenderer, m.getName(), rx + 10, rowY + 6, 0xFFFFFFFF);
-            int swX = rx + 240 - 34;
+            int swX = rx + 260 - 34;
             context.fill(swX, rowY + 8, swX + 26, rowY + 24, m.isEnabled() ? Theme.getPrimary() : 0xFF333344);
             context.fill(swX + (m.isEnabled() ? 14 : 2), rowY + 10, swX + (m.isEnabled() ? 24 : 12), rowY + 22, 0xFFFFFFFF);
             rowY += 38;
@@ -72,19 +81,6 @@ public class ClickGuiScreen extends Screen {
                 context.fill(cx, cy, cx + 44, cy + 24, Theme.PRESETS[i]);
                 context.fill(cx, cy, cx + 44, cy + 2, 0xFFFFFFFF);
                 context.fill(cx, cy + 22, cx + 44, cy + 24, 0xFF000000);
-            }
-        }
-
-        for (HudElement el : HudManager.ELEMENTS) {
-            if (!el.isVisible()) continue;
-            el.render(context, null);
-            int ex = el.getX(), ey = el.getY(), ew = el.getWidth(), eh = el.getHeight();
-            if (ew > 0 && eh > 0) {
-                context.fill(ex - 1, ey - 1, ex + ew + 1, ey + 1, Theme.getPrimary());
-                context.fill(ex - 1, ey + eh, ex + ew + 1, ey + eh + 1, Theme.getPrimary());
-                context.fill(ex - 1, ey - 1, ex, ey + eh + 1, Theme.getPrimary());
-                context.fill(ex + ew, ey - 1, ex + ew + 1, ey + eh + 1, Theme.getPrimary());
-                context.drawTextWithShadow(this.textRenderer, "Перетащи", ex + 4, ey - 10, Theme.getPrimary());
             }
         }
         super.render(context, mouseX, mouseY, delta);
@@ -111,23 +107,28 @@ public class ClickGuiScreen extends Screen {
             return true;
         }
 
-        if (mx >= 10 && mx <= 100 && my >= this.height - 36 && my <= this.height - 12) {
+        if (mx >= 10 && mx <= 110 && my >= this.height - 36 && my <= this.height - 12) {
             colorMenu = true;
             return true;
         }
 
-        HudElement hovered = HudManager.getHovered(mx, my);
-        if (hovered != null) {
-            dragging = hovered;
-            dragOffsetX = (int) (mx - hovered.getX());
-            dragOffsetY = (int) (my - hovered.getY());
-            return true;
+        int yCat = 54;
+        for (Category cat : Category.values()) {
+            if (mx >= 4 && mx <= 116 && my >= yCat - 4 && my <= yCat + 16) {
+                selectedCategory = cat;
+                return true;
+            }
+            yCat += 26;
         }
 
         ModuleManager manager = RipsikkClient.MODULE_MANAGER;
-        int rx = 130, rowY = 54;
-        for (Module m : manager.getModules()) {
-            if (mx >= rx && mx <= rx + 240 && my >= rowY && my <= rowY + 34) {
+        List<Module> filtered = manager.getModules().stream()
+                .filter(m -> m.getCategory() == selectedCategory)
+                .collect(Collectors.toList());
+
+        int rx = 140, rowY = 54;
+        for (Module m : filtered) {
+            if (mx >= rx && mx <= rx + 260 && my >= rowY && my <= rowY + 34) {
                 m.toggle();
                 ConfigManager.save();
                 return true;
@@ -137,25 +138,6 @@ public class ClickGuiScreen extends Screen {
         }
 
         return super.mouseClicked(click, doubled);
-    }
-
-    @Override
-    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
-        if (dragging != null) {
-            dragging.setPos((int) (click.x() - dragOffsetX), (int) (click.y() - dragOffsetY));
-            return true;
-        }
-        return super.mouseDragged(click, offsetX, offsetY);
-    }
-
-    @Override
-    public boolean mouseReleased(Click click) {
-        if (dragging != null) {
-            dragging = null;
-            ConfigManager.save();
-            return true;
-        }
-        return super.mouseReleased(click);
     }
 
     @Override
