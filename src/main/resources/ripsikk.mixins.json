@@ -8,7 +8,10 @@
     "NoFogMixin",
     "TrueSightMixin",
     "NoHurtCamMixin",
-    "FullBrightMixin"
+    "FullBrightMixin",
+    "FreeLookCameraMixin",
+    "ClientPlayerEntityMixin",
+    "ChatScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
