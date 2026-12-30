@@ -11,6 +11,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import ru.ripsikk.client.module.Category;
 import ru.ripsikk.client.module.Module;
+import ru.ripsikk.client.util.Theme;
 
 public class TargetESP extends Module {
     public static TargetESP INSTANCE;
@@ -26,38 +27,30 @@ public class TargetESP extends Module {
         if (m == null || !m.isEnabled()) return;
 
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.world == null) return;
+        if (mc.player == null || mc.world == null || mc.targetedEntity == null) return;
 
         Entity target = mc.targetedEntity;
-        if (target == null) return;
-
         Vec3d camPos = context.worldState().cameraRenderState.pos;
         Vec3d targetPos = new Vec3d(target.getX(), target.getY(), target.getZ()).subtract(camPos);
         MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
-
         if (matrices == null || consumers == null) return;
 
         double time = System.currentTimeMillis() / 1000.0;
-
         float pulse = 1.0f + 0.15f * MathHelper.sin((float) (time * 3.0));
-        float radius = 0.65f * pulse;
-        int color = 0xFF00FFFF;
+        float radius = 0.75f * pulse;
 
-        // Исправлено: RenderLayers.LINES
+        int color = Theme.getPrimary();
         VertexConsumer ring = consumers.getBuffer(RenderLayers.LINES);
-        drawRing(matrices, ring, targetPos, radius, 64, color);
-
-        VertexConsumer sphere = consumers.getBuffer(RenderLayers.LINES);
-        drawSphere(matrices, sphere, targetPos, 0.35f, 0xFFAA00FF);
+        drawRing(matrices, ring, targetPos.add(0, target.getHeight() * 0.5, 0), radius, 64, color);
 
         for (int i = 0; i < 3; i++) {
             double angle = time * 2.0 + i * (Math.PI * 2 / 3);
-            double ox = Math.cos(angle) * 1.2;
-            double oz = Math.sin(angle) * 1.2;
-            Vec3d orbPos = targetPos.add(ox, 0.2, oz);
+            double ox = Math.cos(angle) * 1.1;
+            double oz = Math.sin(angle) * 1.1;
+            Vec3d orbPos = targetPos.add(ox, target.getHeight() * 0.5 + 0.2, oz);
             VertexConsumer orb = consumers.getBuffer(RenderLayers.LINES);
-            drawSphere(matrices, orb, orbPos, 0.08f, 0xFFFFFF00);
+            drawRing(matrices, orb, orbPos, 0.15f, 16, color);
         }
     }
 
@@ -68,44 +61,17 @@ public class TargetESP extends Module {
         MatrixStack.Entry entry = matrices.peek();
 
         for (int i = 0; i < segments; i++) {
-            double a1 = (Math.PI * 2 * i) / segments;
-            double a2 = (Math.PI * 2 * (i + 1)) / segments;
+            double a1 = Math.PI * 2 * i / segments;
+            double a2 = Math.PI * 2 * (i + 1) / segments;
             float x1 = (float) (Math.cos(a1) * radius);
             float z1 = (float) (Math.sin(a1) * radius);
             float x2 = (float) (Math.cos(a2) * radius);
             float z2 = (float) (Math.sin(a2) * radius);
 
-            consumer.vertex(entry, x1, 0, z1).color(color);
-            consumer.vertex(entry, x2, 0, z2).color(color);
-        }
-        matrices.pop();
-    }
-
-    private static void drawSphere(MatrixStack matrices, VertexConsumer consumer,
-                                   Vec3d center, float radius, int color) {
-        matrices.push();
-        matrices.translate(center.x, center.y, center.z);
-        MatrixStack.Entry entry = matrices.peek();
-
-        int stacks = 8;
-        int slices = 12;
-        for (int i = 0; i < stacks; i++) {
-            float lat1 = (float) Math.PI * i / stacks;
-            float lat2 = (float) Math.PI * (i + 1) / stacks;
-            for (int j = 0; j < slices; j++) {
-                float lon1 = (float) (2 * Math.PI * j / slices);
-
-                float x1 = (float) (Math.sin(lat1) * Math.cos(lon1) * radius);
-                float y1 = (float) (Math.cos(lat1) * radius);
-                float z1 = (float) (Math.sin(lat1) * Math.sin(lon1) * radius);
-
-                float x2 = (float) (Math.sin(lat2) * Math.cos(lon1) * radius);
-                float y2 = (float) (Math.cos(lat2) * radius);
-                float z2 = (float) (Math.sin(lat2) * Math.sin(lon1) * radius);
-
-                consumer.vertex(entry, x1, y1, z1).color(color);
-                consumer.vertex(entry, x2, y2, z2).color(color);
-            }
+            consumer.vertex(entry, x1, 0f, z1).color(color)
+                    .normal(entry, 0f, 1f, 0f).lineWidth(2.0f);
+            consumer.vertex(entry, x2, 0f, z2).color(color)
+                    .normal(entry, 0f, 1f, 0f).lineWidth(2.0f);
         }
         matrices.pop();
     }
