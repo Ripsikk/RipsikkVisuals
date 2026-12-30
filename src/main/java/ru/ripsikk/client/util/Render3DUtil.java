@@ -7,7 +7,7 @@ import net.minecraft.util.math.Vec3d;
 public final class Render3DUtil {
     private Render3DUtil() {}
 
-    public static void ring(MatrixStack matrices, VertexConsumer consumer, Vec3d center,
+    public static void sphere(MatrixStack matrices, VertexConsumer consumer, Vec3d center,
                             float radius, int segments, int color) {
         matrices.push();
         matrices.translate(center.x, center.y, center.z);
