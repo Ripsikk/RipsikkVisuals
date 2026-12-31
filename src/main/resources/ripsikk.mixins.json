@@ -12,7 +12,7 @@
     "FreeLookCameraMixin",
     "EntityMixin",
     "ChatScreenMixin",
-    "ScreenMixin"
+    "ElementMixin"
   ],
   "injectors": {
     "defaultRequire": 1
