@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.ripsikk.client.util.HudElement;
 import ru.ripsikk.client.util.HudManager;
 
@@ -34,7 +35,7 @@ public class ChatScreenMixin {
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void ripsikk$mouseClicked(Click click, boolean doubled, CallbackInfo ci) {
+    private void ripsikk$mouseClicked(Click click, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
         if (click.button() != 0) return;
 
         double mouseX = click.x();
@@ -45,7 +46,7 @@ public class ChatScreenMixin {
             dragging = hovered;
             dragOffsetX = (int) (mouseX - hovered.getX());
             dragOffsetY = (int) (mouseY - hovered.getY());
-            ci.cancel();
+            cir.setReturnValue(true);
         }
     }
 }
