@@ -1,14 +1,14 @@
 package ru.ripsikk.client.mixin;
 
-import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AbstractParentElement.class)
+@Mixin(Screen.class)
 public class ScreenMixin {
 
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
