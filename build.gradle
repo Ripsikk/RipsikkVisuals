@@ -11,7 +11,9 @@ base {
 }
 
 repositories {
-    maven { url 'https://maven.fabricmc.net/' }
+    maven {
+        url 'https://maven.fabricmc.net/'
+    }
 }
 
 dependencies {
@@ -23,6 +25,7 @@ dependencies {
 
 processResources {
     inputs.property 'version', project.version
+
     filesMatching('fabric.mod.json') {
         expand 'version': project.version
     }
@@ -41,5 +44,6 @@ java {
 loom {
     mixin {
         defaultRefmapName = 'ripsikk.refmap.json'
+        useLegacyMixinAp = true   // ← добавлено: гарантирует генерацию refmap
     }
 }
