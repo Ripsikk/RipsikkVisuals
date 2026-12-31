@@ -1,5 +1,6 @@
 package ru.ripsikk.client.mixin;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -18,7 +19,7 @@ public class ChatScreenMixin {
 
     @Inject(method = "render", at = @At("TAIL"))
     private void ripsikk$renderHud(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        if (!(this instanceof ChatScreen)) return;
+        if (!((Object) this instanceof ChatScreen)) return;
 
         for (HudElement el : HudManager.ELEMENTS) {
             if (!el.isVisible()) continue;
@@ -36,9 +37,12 @@ public class ChatScreenMixin {
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void ripsikk$mouseClicked(double mouseX, double mouseY, int button, CallbackInfo ci) {
-        if (!(this instanceof ChatScreen)) return;
-        if (button != 0) return;
+    private void ripsikk$mouseClicked(Click click, boolean doubled, CallbackInfo ci) {
+        if (!((Object) this instanceof ChatScreen)) return;
+        if (click.button() != 0) return;
+
+        double mouseX = click.x();
+        double mouseY = click.y();
 
         HudElement hovered = HudManager.getHovered(mouseX, mouseY);
         if (hovered != null) {
@@ -50,19 +54,18 @@ public class ChatScreenMixin {
     }
 
     @Inject(method = "mouseDragged", at = @At("HEAD"), cancellable = true)
-    private void ripsikk$mouseDragged(double mouseX, double mouseY, int button,
-                                       double deltaX, double deltaY, CallbackInfo ci) {
-        if (!(this instanceof ChatScreen)) return;
+    private void ripsikk$mouseDragged(Click click, double deltaX, double deltaY, CallbackInfo ci) {
+        if (!((Object) this instanceof ChatScreen)) return;
 
         if (dragging != null) {
-            dragging.setPos((int) (mouseX - dragOffsetX), (int) (mouseY - dragOffsetY));
+            dragging.setPos((int) (click.x() - dragOffsetX), (int) (click.y() - dragOffsetY));
             ci.cancel();
         }
     }
 
     @Inject(method = "mouseReleased", at = @At("HEAD"), cancellable = true)
-    private void ripsikk$mouseReleased(double mouseX, double mouseY, int button, CallbackInfo ci) {
-        if (!(this instanceof ChatScreen)) return;
+    private void ripsikk$mouseReleased(Click click, CallbackInfo ci) {
+        if (!((Object) this instanceof ChatScreen)) return;
 
         if (dragging != null) {
             dragging = null;
