@@ -36,12 +36,9 @@ java {
 }
 
 loom {
-    // Включаем legacy Mixin AP на уровне loom — это убирает предупреждение
-    // и гарантирует генерацию refmap.
-    useLegacyMixinAp = true
-
     mixin {
-        // Имя refmap должно совпадать с "refmap" в ripsikk.mixins.json.
+        // useLegacyMixinAp должен быть именно внутри mixin {}
+        useLegacyMixinAp = true
         defaultRefmapName = 'ripsikk.refmap.json'
     }
 }
